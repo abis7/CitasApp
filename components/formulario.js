@@ -1,113 +1,181 @@
-import { View, Text, Pressable } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useState } from 'react'
-import { Modal } from 'react-native'
-import { SafeAreaView, ScrollView, TextInput } from 'react-native-web'
+import { SafeAreaView, ScrollView, TextInput } from 'react-native'
 
-const formulario = () => {
-    const [id, setId]=useState('');
-    const [paciente, setPaciente]=useState('');
+const Formulario = ({ setModalVisible, onGuardar }) => {
+  const [paciente, setPaciente] = useState('');
+  const [propietario, setPropietario] = useState('');
+  const [email, setEmail] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [fecha, setFecha] = useState('');
+  const [sintomas, setSintomas] = useState('');
+
+  const handleCita = () => {
+    if ([paciente, propietario, email, telefono, fecha, sintomas].includes('')) {
+      alert('Todos los campos son obligatorios');
+      return;
+    }
+
+    const nuevoPaciente = { 
+      id: Date.now().toString(),
+      paciente,
+      propietario,
+      email,
+      telefono,
+      fecha,
+      sintomas
+    };
+
+    onGuardar(nuevoPaciente);
+    setModalVisible(false);
+  }
+
   return (
+    <SafeAreaView style={styles.formulario}>
+        <ScrollView>
+            <Text style={styles.titulo}>Nueva <Text style={styles.tituloBold}>cita</Text></Text>
 
-    <Modal>
-        <SafeAreaView>
-            <ScrollView>
-                <Text>Nueva cita</Text>
-                <Pressable>
-                    <Text>X cancelar</Text>
-                </Pressable>
-                <View>
-                    <Text>Nombre del paciente</Text>
+            <View style={styles.campo}>
+                <Text style={styles.label}>Nombre del paciente</Text>
+                <TextInput
+                  style={styles.input}
+                  value={paciente}
+                  onChangeText={setPaciente}
+                  placeholder='Nombre del paciente'
+                  placeholderTextColor='#9CA3AF'
+                />
+            </View>
 
-                    <TextInput>
+            <View style={styles.campo}>
+                <Text style={styles.label}>Nombre del propietario</Text>
+                <TextInput
+                  style={styles.input}
+                  value={propietario}
+                  onChangeText={setPropietario}
+                  placeholder='Nombre del propietario'
+                  placeholderTextColor='#9CA3AF'
+                />
+            </View>
 
-                    </TextInput>
-                </View>
-                <Pressable>
-                    <Text>Guardar</Text>
-                </Pressable>
+            <View style={styles.campo}>
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder='Email'
+                  placeholderTextColor='#9CA3AF'
+                  keyboardType='email-address'
+                />
+            </View>
 
-            </ScrollView>
-        </SafeAreaView>
-    </Modal>
+            <View style={styles.campo}>
+                <Text style={styles.label}>Teléfono</Text>
+                <TextInput
+                  style={styles.input}
+                  value={telefono}
+                  onChangeText={setTelefono}
+                  placeholder='Teléfono'
+                  placeholderTextColor='#9CA3AF'
+                  keyboardType='phone-pad'
+                />
+            </View>
+
+            <View style={styles.campo}>
+                <Text style={styles.label}>Fecha</Text>
+                <TextInput
+                  style={styles.input}
+                  value={fecha}
+                  onChangeText={setFecha}
+                  placeholder='Fecha (DD/MM/YYYY)'
+                  placeholderTextColor='#9CA3AF'
+                />
+            </View>
+
+            <View style={styles.campo}>
+                <Text style={styles.label}>Síntomas</Text>
+                <TextInput
+                  style={styles.input}
+                  value={sintomas}
+                  onChangeText={setSintomas}
+                  placeholder='Describe los síntomas'
+                  placeholderTextColor='#9CA3AF'
+                  multiline={true}
+                  numberOfLines={4}
+                />
+            </View>
+
+            <Pressable style={styles.btnNuevaCita} onPress={handleCita}>
+                <Text style={styles.btnNuevaCitaTexto}>Guardar cita</Text>
+            </Pressable>
+
+            <Pressable style={styles.btnCancelar} onPress={() => setModalVisible(false)}>
+                <Text style={styles.btnCancelarTexto}>X cancelar</Text>
+            </Pressable>
+        </ScrollView>
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#F3F4F6',
-    flex: 1,
-    paddingTop: 20
-  },
-  contenidoModal: {
-    backgroundColor: '#F3F4F6',
-    flex: 1,
-    paddingHorizontal: 20
-  },
-  tituloModal: {
-    textAlign: 'center',
-    fontSize: 24,
-    color: '#374151',
-    fontWeight: '900',
-    marginVertical: 20
-  },
-  campo: {
-    marginTop: 10
-  },
-  label: {
-    color: '#374151',
-    marginBottom: 8,
-    fontSize: 20,
-    fontWeight: '600'
-  },
-  input: {
-    backgroundColor: '#FFF',
-    padding: 15,
-    borderRadius: 10,
-    fontSize: 16,
-    color: '#374151'
-  },
   titulo: {
-    textAlign: 'center',
     fontSize: 30,
-    color: '#374151',
-    fontWeight: '600',
-    marginTop: 20
+    fontWeight: "600",
+    textAlign: "center",
+    marginTop: 30,
+    color: "#FFF",
   },
   tituloBold: {
-    fontWeight: '900',
-    color: '#6D28D9',
+    fontWeight: "900",
+  },
+  campo: {
+    marginTop: 10,
+    marginHorizontal: 30,
+  },
+  label: {
+    color: "#FFF",
+    marginBottom: 10,
+    marginTop: 15,
+    fontSize: 20,
+    fontWeight: "600",
+  },
+  input: {
+    backgroundColor: "#FFF",
+    padding: 15,
+    borderRadius: 10,
+  },
+  formulario: {
+    backgroundColor: "#6D28D9",
+    flex: 1,
+  },
+  btnCancelar: {
+    marginVertical: 30,
+    backgroundColor: "#5827A4",
+    marginHorizontal: 30,
+    padding: 15,
+    borderRadius: 10,
+  },
+  btnCancelarTexto: {
+    color: "#FFF",
+    textAlign: "center",
+    fontWeight: "900",
+    fontSize: 16,
+    textTransform: "uppercase",
   },
   btnNuevaCita: {
-    backgroundColor: '#6D28D9',
-    padding: 15,
-    marginTop: 30,
-    marginHorizontal: 20,
-    borderRadius: 10
+    marginVertical: 50,
+    backgroundColor: "#F59E0B",
+    paddingVertical: 15,
+    marginHorizontal: 30,
+    borderRadius: 10,
   },
-  btnTextoNuevaCita: {
-    textAlign: 'center',
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: '900',
-    textTransform: 'uppercase'
+  btnNuevaCitaTexto: {
+    color: "#5827A4",
+    textAlign: "center",
+    fontWeight: "900",
+    fontSize: 16,
+    textTransform: "uppercase",
   },
-  btnCerrar: {
-    backgroundColor: '#E5E7EB',
-    padding: 15,
-    marginTop: 30,
-    borderRadius: 10
-  },
-  btnTextoCerrar: {
-    textAlign: 'center',
-    color: '#374151',
-    fontSize: 18,
-    fontWeight: '900',
-    textTransform: 'uppercase'
-  }, 
-  formulario:{
-    backgroundColor: '#6D28D9',
-    flex: 1,
-  }
 });
 
-export default formulario
+export default Formulario
