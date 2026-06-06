@@ -1,18 +1,25 @@
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View, SafeAreaView, Modal } from 'react-native';
+import { Pressable, StyleSheet, Text, View, SafeAreaView, Modal, FlatList } from 'react-native';
 import { useState } from 'react';
 import Formulario from './components/formulario';
+import Paciente from './components/paciente';
 
 export default function App() {
   const [modalVisible, setModalVisible] = useState(false);
-  const [pacientes, setPacientes] = useState([]); // aqui se guardaran los pacientes que se vayan creando
-  const [paciente, setPaciente] = useState({}); // aqui se guardara el paciente que acaba de crear
+  const [pacientes, setPacientes] = useState([]);
+  const [paciente, setPaciente] = useState({});
+  const [modalPaciente, setModalPaciente] = useState(false);
 
+  
   const handleGuardarPaciente = (nuevoPaciente) => {
+  if (nuevoPaciente.id && pacientes.some(p => p.id === nuevoPaciente.id)) {
+    setPacientes(pacientes.map(p => p.id === nuevoPaciente.id ? nuevoPaciente : p));
+  } else {
     setPacientes([...pacientes, nuevoPaciente]);
-    setPaciente(nuevoPaciente);
-    setModalVisible(false);
   }
+  setPaciente({});
+  setModalVisible(false);
+}
 
   return (
     <SafeAreaView style={styles.container}>
@@ -36,6 +43,24 @@ export default function App() {
       >
         <Text style={styles.btnTextoNuevaCita}>Nueva Cita</Text>
       </Pressable>
+
+      {pacientes.length === 0 ? (
+        <Text style={styles.noPacientes}>No hay pacientes</Text>
+      ) : (
+        <FlatList 
+          data={pacientes} 
+          style={styles.listado}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <Paciente 
+              item={item}
+              setModalVisible={setModalVisible}
+              setPaciente={setPaciente}
+              setModalPaciente={setModalPaciente}
+            />
+          )}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -70,5 +95,16 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     textTransform: 'uppercase'
+  },
+  noPacientes: {
+    marginTop: 50,
+    textAlign: 'center',
+    fontSize: 24,
+    color: '#374151',
+    fontWeight: '600',
+  },
+  listado: {
+    marginTop: 50,
+    marginHorizontal: 20
   }
 });
