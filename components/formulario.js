@@ -1,11 +1,11 @@
-import React, { useState } from 'react'
-import { 
-  View, Text, Pressable, StyleSheet, SafeAreaView, 
+import React, { useState, useEffect } from 'react'
+import {
+  View, Text, Pressable, StyleSheet, SafeAreaView,
   ScrollView, TextInput, Platform, Alert
 } from 'react-native'
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-const Formulario = ({ setModalVisible, onGuardar }) => {
+const Formulario = ({ setModalVisible, onGuardar, paciente: pacienteEditar }) => {
   const [paciente, setPaciente] = useState('');
   const [propietario, setPropietario] = useState('');
   const [email, setEmail] = useState('');
@@ -15,15 +15,23 @@ const Formulario = ({ setModalVisible, onGuardar }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [mostrarPicker, setMostrarPicker] = useState(false);
 
+  useEffect(() => {
+    if (pacienteEditar?.id) {
+      setPaciente(pacienteEditar.paciente);
+      setPropietario(pacienteEditar.propietario);
+      setEmail(pacienteEditar.email);
+      setTelefono(pacienteEditar.telefono);
+      setFecha(pacienteEditar.fecha);
+      setSintomas(pacienteEditar.sintomas);
+    }
+  }, [pacienteEditar]);
+
+  const esEdicion = !!pacienteEditar?.id;
+
   const limpiarFormulario = () => {
-    setPaciente('');
-    setPropietario('');
-    setEmail('');
-    setTelefono('');
-    setFecha('');
-    setSintomas('');
-    setSelectedDate(new Date());
-    setMostrarPicker(false);
+    setPaciente(''); setPropietario(''); setEmail('');
+    setTelefono(''); setFecha(''); setSintomas('');
+    setSelectedDate(new Date()); setMostrarPicker(false);
   }
 
   const manejarFecha = (evento, nuevaFecha) => {
@@ -36,22 +44,15 @@ const Formulario = ({ setModalVisible, onGuardar }) => {
 
   const handleCita = () => {
     if ([paciente, propietario, email, telefono, fecha, sintomas].includes('')) {
-      if (Platform.OS === 'web') {
-        alert('Todos los campos son obligatorios');
-      } else {
-        Alert.alert('Error', 'Todos los campos son obligatorios');
-      }
+      Platform.OS === 'web'
+        ? alert('Todos los campos son obligatorios')
+        : Alert.alert('Error', 'Todos los campos son obligatorios');
       return;
     }
 
     const nuevoPaciente = {
-      id: Date.now().toString(),
-      paciente,
-      propietario,
-      email,
-      telefono,
-      fecha,
-      sintomas
+      id: esEdicion ? pacienteEditar.id : Date.now().toString(),
+      paciente, propietario, email, telefono, fecha, sintomas
     };
 
     onGuardar(nuevoPaciente);
@@ -62,97 +63,58 @@ const Formulario = ({ setModalVisible, onGuardar }) => {
   return (
     <SafeAreaView style={styles.formulario}>
       <ScrollView>
-        <Text style={styles.titulo}>Nueva <Text style={styles.tituloBold}>cita</Text></Text>
+        <Text style={styles.titulo}>
+          {esEdicion ? 'Editar' : 'Nueva'}{' '}
+          <Text style={styles.tituloBold}>cita</Text>
+        </Text>
 
         <View style={styles.campo}>
           <Text style={styles.label}>Nombre del paciente</Text>
-          <TextInput
-            style={styles.input}
-            value={paciente}
-            onChangeText={setPaciente}
-            placeholder='Nombre del paciente'
-            placeholderTextColor='#9CA3AF'
-          />
+          <TextInput style={styles.input} value={paciente} onChangeText={setPaciente}
+            placeholder='Nombre del paciente' placeholderTextColor='#9CA3AF' />
         </View>
 
         <View style={styles.campo}>
           <Text style={styles.label}>Nombre del propietario</Text>
-          <TextInput
-            style={styles.input}
-            value={propietario}
-            onChangeText={setPropietario}
-            placeholder='Nombre del propietario'
-            placeholderTextColor='#9CA3AF'
-          />
+          <TextInput style={styles.input} value={propietario} onChangeText={setPropietario}
+            placeholder='Nombre del propietario' placeholderTextColor='#9CA3AF' />
         </View>
 
         <View style={styles.campo}>
           <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            placeholder='Email'
-            placeholderTextColor='#9CA3AF'
-            keyboardType='email-address'
-          />
+          <TextInput style={styles.input} value={email} onChangeText={setEmail}
+            placeholder='Email' placeholderTextColor='#9CA3AF' keyboardType='email-address' />
         </View>
 
         <View style={styles.campo}>
           <Text style={styles.label}>Teléfono</Text>
-          <TextInput
-            style={styles.input}
-            value={telefono}
-            onChangeText={setTelefono}
-            placeholder='Teléfono'
-            placeholderTextColor='#9CA3AF'
-            keyboardType='phone-pad'
-          />
+          <TextInput style={styles.input} value={telefono} onChangeText={setTelefono}
+            placeholder='Teléfono' placeholderTextColor='#9CA3AF' keyboardType='phone-pad' />
         </View>
 
         <View style={styles.campo}>
           <Text style={styles.label}>Fecha de la cita {fecha ? `(${fecha})` : ''}</Text>
-
           {Platform.OS === 'web' ? (
-            <input
-              type="date"
-              style={{
-                backgroundColor: '#FFF',
-                padding: 15,
-                borderRadius: 10,
-                fontSize: 16,
-                border: 'none',
-                width: '100%',
-                boxSizing: 'border-box',
-              }}
+            <input type="date" style={{
+              backgroundColor: '#FFF', padding: 15, borderRadius: 10,
+              fontSize: 16, border: 'none', width: '100%', boxSizing: 'border-box'
+            }}
               value={selectedDate.toISOString().split('T')[0]}
               onChange={(e) => {
                 const nueva = new Date(e.target.value + 'T00:00:00');
-                if (!isNaN(nueva)) {
-                  setSelectedDate(nueva);
-                  setFecha(nueva.toLocaleDateString('es-MX'));
-                }
-              }}
-            />
+                if (!isNaN(nueva)) { setSelectedDate(nueva); setFecha(nueva.toLocaleDateString('es-MX')); }
+              }} />
           ) : (
             <View>
-              <Pressable
-                style={styles.btnFechaMovil}
-                onPress={() => setMostrarPicker(true)}
-              >
+              <Pressable style={styles.btnFechaMovil} onPress={() => setMostrarPicker(true)}>
                 <Text style={styles.btnFechaMovilTexto}>
-                  {fecha ? `Cambiar Fecha 📅` : 'Seleccionar Fecha 📅'}
+                  {fecha ? 'Cambiar Fecha 📅' : 'Seleccionar Fecha 📅'}
                 </Text>
               </Pressable>
-
               {mostrarPicker && (
-                <DateTimePicker
-                  value={selectedDate}
-                  mode="date"
+                <DateTimePicker value={selectedDate} mode="date"
                   display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={manejarFecha}
-                  locale="es-MX"
-                />
+                  onChange={manejarFecha} locale="es-MX" />
               )}
             </View>
           )}
@@ -160,25 +122,19 @@ const Formulario = ({ setModalVisible, onGuardar }) => {
 
         <View style={styles.campo}>
           <Text style={styles.label}>Síntomas</Text>
-          <TextInput
-            style={styles.input}
-            value={sintomas}
-            onChangeText={setSintomas}
-            placeholder='Describe los síntomas'
-            placeholderTextColor='#9CA3AF'
-            multiline={true}
-            numberOfLines={4}
-          />
+          <TextInput style={styles.input} value={sintomas} onChangeText={setSintomas}
+            placeholder='Describe los síntomas' placeholderTextColor='#9CA3AF'
+            multiline={true} numberOfLines={4} />
         </View>
 
         <Pressable style={styles.btnNuevaCita} onPress={handleCita}>
-          <Text style={styles.btnNuevaCitaTexto}>Guardar cita</Text>
+          <Text style={styles.btnNuevaCitaTexto}>
+            {esEdicion ? 'Editar Paciente' : 'Guardar cita'}
+          </Text>
         </Pressable>
 
-        <Pressable 
-          style={styles.btnCancelar} 
-          onPress={() => { limpiarFormulario(); setModalVisible(false); }}
-        >
+        <Pressable style={styles.btnCancelar}
+          onPress={() => { limpiarFormulario(); setModalVisible(false); }}>
           <Text style={styles.btnCancelarTexto}>X cancelar</Text>
         </Pressable>
       </ScrollView>
@@ -189,7 +145,10 @@ const Formulario = ({ setModalVisible, onGuardar }) => {
 export default Formulario;
 
 const styles = StyleSheet.create({
-  titulo: { fontSize: 30, fontWeight: "600", textAlign: "center", marginTop: 30, color: "#FFF" },
+  titulo: {
+    fontSize: 30,
+    fontWeight: "600", textAlign: "center", marginTop: 30, color: "#FFF"
+  },
   tituloBold: { fontWeight: "900" },
   campo: { marginTop: 10, marginHorizontal: 30 },
   label: { color: "#FFF", marginBottom: 10, marginTop: 15, fontSize: 20, fontWeight: "600" },
